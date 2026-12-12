@@ -1,0 +1,15 @@
+{
+  "name": "마끼다 OBI 배터리 리더",
+  "version": "v2",
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/obi-reader.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

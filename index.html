@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마끼다 OBI 배터리 리더 설치</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+  :root { --main:#0b7a75; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+         background:#f4f6f7; color:#1b1f23; line-height:1.6; }
+  main { max-width:720px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  .ver { color:#555; font-size:16px; margin-bottom:20px; }
+  .card { background:#fff; border-radius:14px; padding:24px; margin-bottom:18px;
+          box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .install { text-align:center; }
+  .btn { font-size:22px; font-weight:700; color:#fff; background:var(--main); border:0;
+         border-radius:12px; padding:18px 44px; cursor:pointer; }
+  .btn:hover { filter:brightness(1.1); }
+  .msg { font-size:17px; padding:14px; border-radius:10px; background:#fff4e5; color:var(--warn); }
+  ol { padding-left:22px; margin:8px 0; } li { margin:6px 0; font-size:17px; }
+  h2 { font-size:20px; margin:0 0 8px; }
+  img.preview { width:100%; border-radius:10px; border:1px solid #ddd; }
+  b.key { background:#eee; border-radius:5px; padding:1px 7px; }
+  footer { font-size:13px; color:#777; margin-top:26px; }
+  a { color:var(--main); }
+</style>
+</head>
+<body>
+<main>
+  <h1>마끼다 OBI 배터리 리더 설치</h1>
+  <div class="ver">펌웨어 <span id="ver">…</span> · 보드 JC3248W535C (ESP32-S3)</div>
+
+  <div class="card install">
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate" class="btn">설치하기</button>
+      <div slot="unsupported" class="msg">이 브라우저는 설치를 지원하지 않습니다.<br>컴퓨터에서 <b>크롬(Chrome)</b> 또는 <b>엣지(Edge)</b>로 열어 주세요. (휴대폰·사파리·파이어폭스는 안 됩니다)</div>
+      <div slot="not-allowed" class="msg">보안 주소(https)에서만 설치할 수 있습니다.</div>
+    </esp-web-install-button>
+    <p style="margin:14px 0 0;color:#555">버튼을 누르면 보드 목록 창이 뜹니다. 보드를 고르고 <b>INSTALL</b>(설치)을 누르면 끝입니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>순서</h2>
+    <ol>
+      <li>보드를 USB-C 케이블로 컴퓨터에 꽂습니다. (충전 전용 케이블은 안 됩니다)</li>
+      <li>위의 <b>설치하기</b>를 누릅니다.</li>
+      <li>뜨는 창에서 보드를 고르고 <b>연결</b>을 누릅니다. 보통 <b class="key">USB JTAG/serial debug unit</b> 이라고 나옵니다.</li>
+      <li><b>INSTALL</b> → <b>INSTALL</b> 을 누르고 1분쯤 기다립니다.</li>
+      <li>"Installation complete" 가 나오면 보드의 <b class="key">RST</b> 버튼을 한 번 누릅니다. 화면이 켜집니다.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>보드가 목록에 안 나오거나 설치가 실패하면</h2>
+    <ol>
+      <li>보드의 <b class="key">BOOT</b> 버튼을 누른 채로 <b class="key">RST</b> 버튼을 눌렀다 뗍니다.</li>
+      <li>그다음 <b class="key">BOOT</b> 를 뗍니다. (보드가 설치 대기 상태가 됩니다)</li>
+      <li>다시 <b>설치하기</b>를 누릅니다. 끝나면 <b class="key">RST</b> 를 한 번 누르세요.</li>
+    </ol>
+    <p style="margin:8px 0 0;color:#555">그래도 안 되면 다른 USB 포트나 다른 케이블로 바꿔 보세요.</p>
+  </div>
+
+  <div class="card">
+    <h2>설치하면 이렇게 보입니다</h2>
+    <img class="preview" src="preview.png" alt="화면 미리보기">
+  </div>
+
+  <footer>
+    배터리 통신 방식은 Martin Jansson 의 <a href="https://github.com/mnh-jansson/open-battery-information">OBI (Open Battery Information)</a> 를 따릅니다.
+    설치 도구: <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.
+  </footer>
+</main>
+<script>
+fetch("manifest.json", {cache:"no-store"}).then(r=>r.json()).then(m=>{
+  document.getElementById("ver").textContent = m.version;
+}).catch(()=>{ document.getElementById("ver").textContent = ""; });
+</script>
+</body>
+</html>
