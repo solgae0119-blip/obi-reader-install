@@ -1,6 +1,6 @@
 {
   "name": "마끼다 OBI 배터리 리더",
-  "version": "v3",
+  "version": "v0.3",
   "builds": [
     {
       "chipFamily": "ESP32-S3",
