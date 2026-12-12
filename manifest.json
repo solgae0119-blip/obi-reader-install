@@ -6,7 +6,7 @@
       "chipFamily": "ESP32-S3",
       "parts": [
         {
-          "path": "firmware/obi-reader.bin",
+          "path": "firmware/obi-reader-v0.3.bin",
           "offset": 0
         }
       ]

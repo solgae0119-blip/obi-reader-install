@@ -74,8 +74,11 @@
   </footer>
 </main>
 <script>
+// 예전 파일이 브라우저에 남아 있어도 항상 최신을 받도록 주소에 시각을 붙임
+document.querySelector("esp-web-install-button").setAttribute("manifest", "manifest.json?t=" + Date.now());
 fetch("manifest.json", {cache:"no-store"}).then(r=>r.json()).then(m=>{
   document.getElementById("ver").textContent = m.version;
+  document.querySelector("img.preview").src = "preview.png?v=" + encodeURIComponent(m.version);
 }).catch(()=>{ document.getElementById("ver").textContent = ""; });
 </script>
 </body>
