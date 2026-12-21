@@ -47,6 +47,17 @@
   .msg { text-align:center; color:var(--label); font-size:18px; padding:30px 10px; }
   .help { color:var(--dim); font-size:14px; line-height:1.6; margin-top:16px; }
   .err { color:var(--warn); font-size:15px; margin-top:8px; }
+  .ctrl { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .ctrl button { padding:16px 8px; }
+  .danger { background:#3a1518; color:var(--bad); border:1px solid #5a2228; }
+  .ctrl-note { color:var(--dim); font-size:13px; margin-top:8px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10; }
+  .modal .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; max-width:420px; width:100%; }
+  .modal h3 { margin:0 0 8px; font-size:22px; }
+  .modal p { margin:0 0 16px; color:var(--label); font-size:16px; line-height:1.6; white-space:pre-line; }
+  .modal .warn { color:var(--warn); }
+  .toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); background:#24303c; color:#fff; border:1px solid var(--line);
+           padding:12px 18px; border-radius:12px; font-size:16px; z-index:20; max-width:90%; text-align:center; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -64,6 +75,16 @@
     <button class="ghost" id="btnDisconnect">연결 끊기</button>
   </div>
   <div class="err" id="err" hidden></div>
+
+  <section class="card" id="controls" hidden>
+    <div class="ctrl">
+      <button class="ghost" id="btnLed">LED 켜기</button>
+      <button class="ghost" id="btnClear">오류 초기화</button>
+      <button class="ghost" id="btnFlip">화면 뒤집기</button>
+      <button class="danger" id="btnPower">전원 끄기</button>
+    </div>
+    <div class="ctrl-note">보드 화면의 버튼과 같은 동작입니다. 잠금 해제는 없습니다.</div>
+  </section>
 
   <section id="noBattery" class="card msg" hidden>배터리를 연결하세요<br><small style="color:var(--dim)">보드에 배터리가 꽂히면 자동으로 나옵니다</small></section>
 
@@ -95,16 +116,26 @@
     2. 휴대폰 블루투스와 위치(GPS)를 켭니다.<br>
     3. <b>블루투스로 연결</b>을 누르고 목록에서 <b>Sgm OBI</b>를 고릅니다.<br>
     보드 화면 제목 옆 블루투스 표시가 청록색이 되면 연결된 것입니다.<br>
-    휴대폰에서는 보기만 하고, 배터리에 쓰는 기능(오류 초기화 등)은 보드 화면에서만 합니다.<br>
+    연결되면 LED 켜기, 오류 초기화, 화면 뒤집기, 전원 끄기도 휴대폰에서 할 수 있습니다.<br>
     안드로이드 크롬에서 됩니다. 아이폰(사파리)은 웹 블루투스를 지원하지 않습니다.
   </div>
 </main>
+
+<div class="modal" id="modal" hidden>
+  <div class="box">
+    <h3 id="mTitle"></h3>
+    <p id="mText"></p>
+    <div class="row"><button class="ghost" id="mNo">취소</button><button class="primary" id="mYes"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
 
 <script>
 // 보드 펌웨어(ble_link.cpp)와 같은 번호
 const SVC  = '5a6b0001-8f3c-4b52-9d1e-0b5e4c1a7f10';
 const INFO = '5a6b0002-8f3c-4b52-9d1e-0b5e4c1a7f10';
 const CMD  = '5a6b0003-8f3c-4b52-9d1e-0b5e4c1a7f10';
+const EVT  = '5a6b0004-8f3c-4b52-9d1e-0b5e4c1a7f10';   // 보드가 보내는 안내 글 (v1.4부터)
 
 // 판정 기준 (보드 화면과 같게)
 const CELL_LOW_MV = 3000, CELL_DIFF_WARN = 50, CELL_DIFF_BAD = 150, TEMP_HOT_DC = 500, SOH_WARN = 50;
@@ -112,11 +143,11 @@ const BAR_MIN = 3000, BAR_MAX = 4200;
 const C = { good:'#2FD27A', warn:'#FFB020', bad:'#FF4D4D', text:'#fff' };
 
 const $ = id => document.getElementById(id);
-let device = null, chInfo = null, chCmd = null, wantConnected = false, retry = 0, wakeLock = null;
+let device = null, chInfo = null, chCmd = null, last = null, wantConnected = false, retry = 0, wakeLock = null;
 
 function setStatus(text, on) { $('status').textContent = text; $('dot').classList.toggle('on', !!on); }
 function showErr(text) { $('err').textContent = text || ''; $('err').hidden = !text; }
-function showConnected(on) { $('btnConnect').hidden = on; $('rowConnected').hidden = !on; $('help').hidden = on; }
+function showConnected(on) { $('btnConnect').hidden = on; $('rowConnected').hidden = !on; $('controls').hidden = !on; $('help').hidden = on; }
 
 if (!navigator.bluetooth) {
   $('btnConnect').disabled = true;
@@ -141,10 +172,47 @@ $('btnDisconnect').addEventListener('click', () => {
   if (device && device.gatt.connected) device.gatt.disconnect();
 });
 
-$('btnRefresh').addEventListener('click', async () => {
-  if (!chCmd) return;
-  try { await chCmd.writeValue(new TextEncoder().encode('R')); setStatus('다시 읽는 중...', true); }
-  catch (e) { showErr('요청을 보내지 못했습니다: ' + e.message); }
+async function send(c) {
+  if (!chCmd) return false;
+  try { await chCmd.writeValue(new TextEncoder().encode(c)); return true; }
+  catch (e) { showErr('명령을 보내지 못했습니다: ' + e.message); return false; }
+}
+$('btnRefresh').addEventListener('click', async () => { if (await send('R')) setStatus('다시 읽는 중...', true); });
+
+let toastTimer = 0;
+function toast(text) {
+  $('toast').textContent = text; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 3000);
+}
+
+// 확인 창 (보드 화면의 확인 창과 같은 글)
+let onYes = null;
+function ask(title, text, yes, cb, warn) {
+  $('mTitle').textContent = title; $('mText').textContent = text; $('mYes').textContent = yes;
+  $('mText').classList.toggle('warn', !!warn);
+  onYes = cb; $('modal').hidden = false;
+}
+$('mNo').addEventListener('click', () => { $('modal').hidden = true; });
+$('mYes').addEventListener('click', () => { $('modal').hidden = true; if (onYes) onYes(); });
+
+function canWrite() {
+  if (!last || !last.p) { toast('배터리가 연결되어 있지 않습니다'); return false; }
+  if (last.demo) { toast('연습 값이라 보낼 수 없습니다'); return false; }
+  if (last.old) { toast('옛날형 배터리는 쓰기 기능을 지원하지 않습니다'); return false; }
+  return true;
+}
+$('btnLed').addEventListener('click', () => { if (canWrite()) send('L'); });
+$('btnClear').addEventListener('click', () => {
+  if (canWrite()) ask('오류 초기화', '배터리의 오류 기록을 지웁니다.\n잠금이나 고장이 고쳐지는 것은 아닙니다.\n계속할까요?', '초기화', () => send('C'));
+});
+$('btnFlip').addEventListener('click', () => {
+  ask('화면 뒤집기', '보드 화면을 위아래로 뒤집습니다.\n보드가 다시 시작되고 휴대폰은 자동으로 다시 연결됩니다.', '뒤집기', () => { retry = 0; send('F'); });
+});
+$('btnPower').addEventListener('click', () => {
+  const usb = last && last.usb;
+  ask('전원을 끌까요?', usb ? '지금 USB가 연결되어 있습니다.\nUSB가 꽂혀 있으면 화면만 꺼집니다.'
+                            : '화면이 꺼지고, 약 30초 뒤\n보드 전원이 완전히 꺼집니다.\n다시 켜기: 보드 전원 버튼 2번 누르기', '끄기',
+      async () => { if (await send('P')) { wantConnected = false; } }, usb);
 });
 
 async function connect() {
@@ -156,6 +224,11 @@ async function connect() {
     chCmd = await svc.getCharacteristic(CMD);
     chInfo.addEventListener('characteristicvaluechanged', onNotify);
     await chInfo.startNotifications();
+    try {                               // v1.3 보드에는 없음
+      const chEvt = await svc.getCharacteristic(EVT);
+      chEvt.addEventListener('characteristicvaluechanged', ev => toast(new TextDecoder().decode(ev.target.value)));
+      await chEvt.startNotifications();
+    } catch (_) {}
     retry = 0;
     setStatus((device.name || 'Sgm OBI') + ' 연결됨', true);
     showConnected(true); showErr('');
@@ -200,6 +273,7 @@ function fmtTemp(t) {
 }
 
 function show(d) {
+  last = d;
   if (d.fw) $('ver').textContent = '보드 ' + d.fw;
   if (chInfo) setStatus((device && device.name || 'Sgm OBI') + ' 연결됨', true);
   if (!d.p) { $('view').hidden = true; $('noBattery').hidden = false; return; }
