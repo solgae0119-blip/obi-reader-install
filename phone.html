@@ -18,57 +18,58 @@
   body { margin:0; background:var(--bg); color:var(--text); word-break:keep-all; overflow-wrap:anywhere;
          font-family:"Noto Sans KR", -apple-system, "Malgun Gothic", sans-serif; -webkit-tap-highlight-color:transparent;
          padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  main { width:100%; max-width:520px; margin:0 auto; padding:10px 12px 28px; }
-  /* 머리줄 */
-  .top { display:flex; align-items:center; gap:8px; }
-  .brand { color:var(--teal); font-weight:800; font-size:20px; flex:none; }
-  .title { font-weight:700; font-size:18px; flex:none; }
-  .conn { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:14px; color:var(--label); text-align:right; }
-  .dot { width:12px; height:12px; border-radius:50%; background:var(--line); flex:none; }
+  /* 한 화면에 다 들어가게: 세로 칸을 화면 높이에 맞춰 나눔 */
+  main { width:100%; max-width:520px; margin:0 auto; padding:8px 10px 10px; min-height:100dvh; display:flex; flex-direction:column; gap:7px; }
+  .top { display:flex; align-items:center; gap:6px; }
+  .brand { color:var(--teal); font-weight:800; font-size:19px; flex:none; }
+  .title { font-weight:700; font-size:17px; flex:none; }
+  .conn { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:14px; color:var(--label); }
+  .dot { width:11px; height:11px; border-radius:50%; background:var(--line); flex:none; }
   .dot.on { background:var(--teal); box-shadow:0 0 8px var(--teal); }
-  .ver { color:var(--dim); font-size:12px; text-align:right; margin-top:2px; }
-  /* 버튼 */
-  button { font:inherit; font-weight:700; border:0; border-radius:14px; padding:14px 10px; font-size:18px; cursor:pointer; width:100%; line-height:1.25; }
+  .ver { color:var(--dim); font-size:11px; text-align:right; margin-top:-6px; }
+  button { font:inherit; font-weight:700; border:0; border-radius:12px; padding:10px 6px; font-size:16px; cursor:pointer; width:100%; line-height:1.2; }
   button:active { filter:brightness(1.25); }
   .primary { background:var(--teal); color:#0B0F14; }
   .ghost { background:var(--card); color:var(--text); border:1px solid var(--line); }
   .danger { background:#3a1518; color:var(--bad); border:1px solid #5a2228; }
-  .big { font-size:22px; padding:20px 10px; }
-  .grid2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
-  .err { color:var(--warn); font-size:16px; margin-top:10px; white-space:pre-line; }
-  /* 값 */
-  .verdict { border-radius:14px; padding:12px 14px; color:#0B0F14; margin-top:12px; }
-  .verdict b { display:block; font-size:30px; line-height:1.15; }
-  .verdict span { display:block; font-size:17px; font-weight:700; margin-top:2px; }
-  .packrow { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; margin-top:6px; }
-  .pack, .tile .x, .cell .val { white-space:nowrap; overflow-wrap:normal; }
-  .pack { font-size:clamp(44px, 16vw, 68px); font-weight:800; letter-spacing:-1px; line-height:1.1; }
-  .badge { font-size:14px; padding:4px 10px; border-radius:8px; color:#0B0F14; font-weight:700; flex:none; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:10px; }
-  .model { font-size:28px; font-weight:800; line-height:1.2; }
-  .spec { color:var(--label); font-size:16px; }
-  .tiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:10px; }
-  .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
-  .tile .n { color:var(--label); font-size:15px; }
-  .tile .x { font-size:clamp(26px, 9vw, 36px); font-weight:800; line-height:1.15; }
-  .cells { display:flex; flex-direction:column; gap:10px; }
+  .big { font-size:22px; padding:18px 10px; }
+  .grid2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .err { color:var(--warn); font-size:16px; white-space:pre-line; }
+  #view { display:flex; flex-direction:column; gap:7px; flex:1; }
+  .verdict { border-radius:12px; padding:7px 12px; color:#0B0F14; display:flex; align-items:baseline; gap:10px; }
+  .verdict b { font-size:24px; flex:none; line-height:1.2; }
+  .verdict span { font-size:15px; font-weight:700; line-height:1.25; }
+  .head2 { display:flex; align-items:center; gap:10px; }
+  .pack { font-size:clamp(40px, 13.5vw, 58px); font-weight:800; letter-spacing:-1px; line-height:1; white-space:nowrap; flex:none; }
+  .ident { margin-left:auto; text-align:right; }
+  .model { font-size:20px; font-weight:800; line-height:1.15; }
+  .spec { color:var(--label); font-size:13px; }
+  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:7px; color:#0B0F14; font-weight:700; margin-top:3px; }
+  .tiles { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:5px 9px 6px; }
+  .tile .n { color:var(--label); font-size:13px; line-height:1.3; }
+  .tile .x { font-size:clamp(21px, 7vw, 28px); font-weight:800; line-height:1.15; white-space:nowrap; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:9px 12px; }
+  .cellcard { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  .cells { display:flex; flex-direction:column; justify-content:space-around; gap:6px; flex:1; }
   .cell { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; }
-  .cell .no { color:var(--label); font-size:16px; width:3.2em; }
-  .cell .bar { height:22px; background:#0B0F14; border-radius:11px; overflow:hidden; }
-  .cell .bar i { display:block; height:100%; border-radius:11px; }
-  .cell .val { text-align:right; font-weight:800; font-size:26px; width:3.2em; }
-  .sub { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; margin-top:12px; font-size:17px; font-weight:700; }
-  .rom { color:var(--dim); font-size:13px; margin-top:10px; }
-  .sect { color:var(--dim); font-size:14px; margin:18px 2px 6px; }
+  .cell .no { color:var(--label); font-size:15px; width:2.8em; }
+  .cell .bar { height:18px; background:#0B0F14; border-radius:9px; overflow:hidden; }
+  .cell .bar i { display:block; height:100%; border-radius:9px; }
+  .cell .val { text-align:right; font-weight:800; font-size:clamp(20px, 6.8vw, 27px); width:3.1em; white-space:nowrap; }
+  .sub { display:flex; justify-content:space-between; flex-wrap:wrap; gap:2px 10px; margin-top:6px; font-size:15px; font-weight:700; }
+  .rom { color:var(--dim); font-size:11px; margin-top:4px; }
+  .ctl { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; }
+  .ctl button { font-size:14px; padding:9px 4px; min-height:48px; }
   .msg { text-align:center; color:var(--label); font-size:20px; padding:36px 10px; }
-  .help { color:var(--label); font-size:16px; line-height:1.7; margin-top:16px; }
+  .help { color:var(--label); font-size:16px; line-height:1.7; }
   .help b { color:var(--text); }
-  /* 확인 창, 안내 */
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
   .modal .box { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; width:100%; max-width:420px; }
   .modal h3 { margin:0 0 8px; font-size:24px; }
   .modal p { margin:0 0 18px; color:var(--label); font-size:17px; line-height:1.6; white-space:pre-line; }
   .modal .warn { color:var(--warn); }
+  .modal button { font-size:18px; padding:14px 8px; }
   .toast { position:fixed; left:12px; right:12px; top:calc(12px + env(safe-area-inset-top)); background:#24303c; color:#fff; border:1px solid var(--line);
            padding:14px 16px; border-radius:14px; font-size:17px; z-index:20; text-align:center; }
   [hidden] { display:none !important; }
@@ -82,46 +83,46 @@
   </div>
   <div class="ver" id="ver"></div>
 
-  <button class="primary big" id="btnConnect" style="margin-top:12px">블루투스로 연결</button>
+  <button class="primary big" id="btnConnect">블루투스로 연결</button>
   <div class="err" id="err" hidden></div>
 
   <section id="noBattery" class="card msg" hidden>배터리를 연결하세요<br><small style="color:var(--dim);font-size:15px">보드에 배터리가 꽂히면 자동으로 나옵니다</small></section>
 
   <section id="view" hidden>
     <div class="verdict" id="verdict"><b id="vName"></b><span id="vWhy"></span></div>
-    <div class="packrow"><span class="pack" id="pack"></span><span class="badge" id="badge"></span></div>
-    <div class="card" style="margin-top:4px">
-      <div class="model" id="model"></div>
-      <div class="spec" id="spec"></div>
+    <div class="head2">
+      <span class="pack" id="pack"></span>
+      <div class="ident"><div class="model" id="model"></div><div class="spec" id="spec"></div><span class="badge" id="badge"></span></div>
     </div>
     <div class="tiles">
       <div class="tile"><div class="n">건강도</div><div class="x" id="soh"></div></div>
       <div class="tile"><div class="n">충전 횟수</div><div class="x" id="cyc"></div></div>
+      <div class="tile"><div class="n">잠금</div><div class="x" id="lock"></div></div>
       <div class="tile"><div class="n">과부하</div><div class="x" id="ol"></div></div>
       <div class="tile"><div class="n">과방전</div><div class="x" id="od"></div></div>
-      <div class="tile"><div class="n">잠금</div><div class="x" id="lock"></div></div>
       <div class="tile"><div class="n">상태 코드</div><div class="x" id="errc"></div></div>
     </div>
-    <div class="card">
+    <div class="card cellcard">
       <div class="cells" id="cells"></div>
       <div class="sub"><span id="diff"></span><span id="temps"></span></div>
+      <div class="rom" id="rom"></div>
     </div>
-    <div class="rom" id="rom"></div>
   </section>
 
   <section id="rowConnected" hidden>
-    <div class="sect">조작</div>
-    <button class="primary big" id="btnRefresh">다시 읽기</button>
-    <div id="controls" class="grid2" style="margin-top:10px">
-      <button class="ghost" id="btnLed">LED 켜기</button>
-      <button class="ghost" id="btnClear">오류 초기화</button>
-      <button class="ghost" id="btnFlip">화면 뒤집기</button>
-      <button class="danger" id="btnPower">전원 끄기</button>
+    <div class="grid2" style="grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)">
+      <button class="primary" id="btnRefresh" style="font-size:19px;padding:13px 6px">다시 읽기</button>
+      <button class="ghost" id="btnDisconnect" style="font-size:14px;color:var(--label)">연결 끊기</button>
     </div>
-    <button class="ghost" id="btnDisconnect" style="margin-top:10px;font-size:16px;color:var(--label)">연결 끊기</button>
+    <div id="controls" class="ctl" style="margin-top:6px">
+      <button class="ghost" id="btnLed">LED<br>켜기</button>
+      <button class="ghost" id="btnClear">오류<br>초기화</button>
+      <button class="ghost" id="btnFlip">화면<br>뒤집기</button>
+      <button class="danger" id="btnPower">전원<br>끄기</button>
+    </div>
   </section>
 
-  <button class="ghost" id="btnInstall" style="margin-top:12px" hidden>홈 화면에 앱으로 설치</button>
+  <button class="ghost" id="btnInstall" hidden>홈 화면에 앱으로 설치</button>
 
   <div class="help" id="help">
     <b>사용법</b><br>
@@ -146,7 +147,7 @@
 <script>
 // 크롬 "데스크톱 사이트"가 켜져 있으면 폰에서도 화면을 PC 폭(약 980)으로 잡아서 글씨가 절반 크기로 나옴.
 // 그럴 때는 실제 폰 폭에 맞게 전체를 키움.
-const APP_VER = '앱 3';
+const APP_VER = '앱 4';
 function fitPhone() {
   document.documentElement.style.zoom = 1;
   const w = innerWidth, dpr = devicePixelRatio || 1, phys = w * dpr;
@@ -157,7 +158,7 @@ function fitPhone() {
   else if (touch && w > 600 && phys <= 1600) target = phys / 3.5;  // 폰인데 PC 폭으로 잡힘 (데스크톱 사이트)
   const z = target ? w / target : 1;
   document.documentElement.style.zoom = z;
-  fitInfo = APP_VER + ' · ' + w + '/' + real + '/' + dpr.toFixed(2) + (z !== 1 ? ' ×' + z.toFixed(2) : '');
+  fitInfo = APP_VER + (z !== 1 ? ' · 확대 ×' + z.toFixed(1) : '');
   const v = document.getElementById('ver'); if (v && !lastFw) v.textContent = fitInfo;
 }
 let fitInfo = '', lastFw = '';
@@ -364,7 +365,7 @@ function show(d) {
   const hot = (d.tc != null && d.tc >= TEMP_HOT_DC) || (d.tf != null && d.tf >= TEMP_HOT_DC);
   $('temps').textContent = '온도 ' + fmtTemp(d.tc) + ' · FET ' + fmtTemp(d.tf);
   $('temps').style.color = hot ? C.warn : '';
-  $('rom').textContent = d.old ? '' : 'ROM ' + d.rom + '  ·  타입 ' + d.type;
+  $('rom').textContent = d.old ? '' : 'ROM ' + d.rom + ' · 타입 ' + d.type;
 
   // 종합 판정 (보드 화면과 같은 규칙)
   let level = 0; const why = [];
