@@ -1,6 +1,6 @@
 // 홈 화면 앱용: 인터넷이 될 때는 늘 최신 페이지를 받고(자동 업데이트),
 // 안 될 때만 저장해 둔 것을 씁니다.
-const CACHE = 'sgm-phone-v2';
+const CACHE = 'sgm-phone-v3';
 const FILES = ['phone.html', 'app.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

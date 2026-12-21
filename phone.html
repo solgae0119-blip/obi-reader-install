@@ -146,11 +146,21 @@
 <script>
 // 크롬 "데스크톱 사이트"가 켜져 있으면 폰에서도 화면을 PC 폭(약 980)으로 잡아서 글씨가 절반 크기로 나옴.
 // 그럴 때는 실제 폰 폭에 맞게 전체를 키움.
+const APP_VER = '앱 3';
 function fitPhone() {
-  const real = Math.min(screen.width, screen.height) || innerWidth;
-  const z = innerWidth > real * 1.3 ? innerWidth / real : 1;
+  document.documentElement.style.zoom = 1;
+  const w = innerWidth, dpr = devicePixelRatio || 1, phys = w * dpr;
+  const real = Math.min(screen.width, screen.height) || w;
+  const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  let target = 0;
+  if (w > real * 1.3) target = real;                              // 화면 폭이 실제보다 넓게 잡힘
+  else if (touch && w > 600 && phys <= 1600) target = phys / 3.5;  // 폰인데 PC 폭으로 잡힘 (데스크톱 사이트)
+  const z = target ? w / target : 1;
   document.documentElement.style.zoom = z;
+  fitInfo = APP_VER + ' · ' + w + '/' + real + '/' + dpr.toFixed(2) + (z !== 1 ? ' ×' + z.toFixed(2) : '');
+  const v = document.getElementById('ver'); if (v && !lastFw) v.textContent = fitInfo;
 }
+let fitInfo = '', lastFw = '';
 fitPhone();
 addEventListener('resize', fitPhone);
 
@@ -312,7 +322,7 @@ function fmtTemp(t) {
 
 function show(d) {
   last = d;
-  if (d.fw) $('ver').textContent = '보드 ' + d.fw;
+  if (d.fw) { lastFw = d.fw; $('ver').textContent = '보드 ' + d.fw + ' · ' + fitInfo; }
   if (chInfo) setStatus('연결됨', true);
   if (!d.p) { $('view').hidden = true; $('noBattery').hidden = false; return; }
   $('view').hidden = false; $('noBattery').hidden = true;
