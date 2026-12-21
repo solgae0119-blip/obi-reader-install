@@ -4,104 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0F14">
-<title>Sgm 마끼다 배터리 정보 · 휴대폰</title>
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Sgm 배터리</title>
 <style>
   :root { --bg:#0B0F14; --card:#18202A; --line:#2C3744; --text:#fff; --label:#C5CED8; --dim:#8C99A6;
           --teal:#19C3CF; --good:#2FD27A; --warn:#FFB020; --bad:#FF4D4D; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text);
-         font-family:-apple-system, "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-tap-highlight-color:transparent; }
-  main { max-width:560px; margin:0 auto; padding:14px 14px 40px; }
-  header { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
-  .brand { color:var(--teal); font-weight:800; font-size:22px; }
-  h1 { font-size:20px; margin:0; }
-  .ver { color:var(--dim); font-size:14px; }
-  .status { margin:10px 0 12px; display:flex; align-items:center; gap:8px; color:var(--label); font-size:16px; }
+  * { box-sizing:border-box; min-width:0; }
+  html, body { overflow-x:hidden; }
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--text); word-break:keep-all; overflow-wrap:anywhere;
+         font-family:"Noto Sans KR", -apple-system, "Malgun Gothic", sans-serif; -webkit-tap-highlight-color:transparent;
+         padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  main { width:100%; max-width:520px; margin:0 auto; padding:10px 12px 28px; }
+  /* 머리줄 */
+  .top { display:flex; align-items:center; gap:8px; }
+  .brand { color:var(--teal); font-weight:800; font-size:20px; flex:none; }
+  .title { font-weight:700; font-size:18px; flex:none; }
+  .conn { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:14px; color:var(--label); text-align:right; }
   .dot { width:12px; height:12px; border-radius:50%; background:var(--line); flex:none; }
   .dot.on { background:var(--teal); box-shadow:0 0 8px var(--teal); }
-  button { font:inherit; font-weight:700; border:0; border-radius:12px; padding:14px 16px; font-size:18px; cursor:pointer; }
-  .primary { background:var(--teal); color:#0B0F14; width:100%; }
+  .ver { color:var(--dim); font-size:12px; text-align:right; margin-top:2px; }
+  /* 버튼 */
+  button { font:inherit; font-weight:700; border:0; border-radius:14px; padding:14px 10px; font-size:18px; cursor:pointer; width:100%; line-height:1.25; }
+  button:active { filter:brightness(1.25); }
+  .primary { background:var(--teal); color:#0B0F14; }
   .ghost { background:var(--card); color:var(--text); border:1px solid var(--line); }
-  .row { display:flex; gap:10px; }
-  .row > button { flex:1; }
-  button:disabled { opacity:.4; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px; }
-  .verdict { border-radius:12px; padding:12px 14px; color:#0B0F14; margin-top:12px; }
-  .verdict b { font-size:26px; margin-right:10px; }
-  .verdict span { font-size:17px; font-weight:600; }
-  .pack { display:flex; justify-content:space-between; align-items:baseline; margin-top:12px; }
-  .pack .v { font-size:46px; font-weight:800; letter-spacing:-1px; }
-  .badge { font-size:14px; padding:3px 10px; border-radius:8px; color:#0B0F14; font-weight:700; }
-  .model { font-size:26px; font-weight:800; }
-  .spec { color:var(--label); font-size:16px; margin-top:2px; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
-  .stat .n { color:var(--label); font-size:15px; }
-  .stat .x { font-size:28px; font-weight:800; }
-  .cells { display:flex; flex-direction:column; gap:8px; }
-  .cell { display:grid; grid-template-columns:44px 1fr 64px; align-items:center; gap:8px; font-size:16px; }
-  .cell .bar { height:18px; background:#0B0F14; border-radius:9px; overflow:hidden; }
-  .cell .bar i { display:block; height:100%; border-radius:9px; }
-  .cell .val { text-align:right; font-weight:800; font-size:20px; }
-  .sub { display:flex; justify-content:space-between; margin-top:10px; font-size:16px; color:var(--label); flex-wrap:wrap; gap:6px; }
-  .rom { color:var(--dim); font-size:13px; margin-top:12px; word-break:break-all; }
-  .msg { text-align:center; color:var(--label); font-size:18px; padding:30px 10px; }
-  .help { color:var(--dim); font-size:14px; line-height:1.6; margin-top:16px; }
-  .err { color:var(--warn); font-size:15px; margin-top:8px; }
-  .ctrl { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .ctrl button { padding:16px 8px; }
   .danger { background:#3a1518; color:var(--bad); border:1px solid #5a2228; }
-  .ctrl-note { color:var(--dim); font-size:13px; margin-top:8px; }
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10; }
-  .modal .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; max-width:420px; width:100%; }
-  .modal h3 { margin:0 0 8px; font-size:22px; }
-  .modal p { margin:0 0 16px; color:var(--label); font-size:16px; line-height:1.6; white-space:pre-line; }
+  .big { font-size:22px; padding:20px 10px; }
+  .grid2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .err { color:var(--warn); font-size:16px; margin-top:10px; white-space:pre-line; }
+  /* 값 */
+  .verdict { border-radius:14px; padding:12px 14px; color:#0B0F14; margin-top:12px; }
+  .verdict b { display:block; font-size:30px; line-height:1.15; }
+  .verdict span { display:block; font-size:17px; font-weight:700; margin-top:2px; }
+  .packrow { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; margin-top:6px; }
+  .pack, .tile .x, .cell .val { white-space:nowrap; overflow-wrap:normal; }
+  .pack { font-size:clamp(44px, 16vw, 68px); font-weight:800; letter-spacing:-1px; line-height:1.1; }
+  .badge { font-size:14px; padding:4px 10px; border-radius:8px; color:#0B0F14; font-weight:700; flex:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:10px; }
+  .model { font-size:28px; font-weight:800; line-height:1.2; }
+  .spec { color:var(--label); font-size:16px; }
+  .tiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:10px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
+  .tile .n { color:var(--label); font-size:15px; }
+  .tile .x { font-size:clamp(26px, 9vw, 36px); font-weight:800; line-height:1.15; }
+  .cells { display:flex; flex-direction:column; gap:10px; }
+  .cell { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; }
+  .cell .no { color:var(--label); font-size:16px; width:3.2em; }
+  .cell .bar { height:22px; background:#0B0F14; border-radius:11px; overflow:hidden; }
+  .cell .bar i { display:block; height:100%; border-radius:11px; }
+  .cell .val { text-align:right; font-weight:800; font-size:26px; width:3.2em; }
+  .sub { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; margin-top:12px; font-size:17px; font-weight:700; }
+  .rom { color:var(--dim); font-size:13px; margin-top:10px; }
+  .sect { color:var(--dim); font-size:14px; margin:18px 2px 6px; }
+  .msg { text-align:center; color:var(--label); font-size:20px; padding:36px 10px; }
+  .help { color:var(--label); font-size:16px; line-height:1.7; margin-top:16px; }
+  .help b { color:var(--text); }
+  /* 확인 창, 안내 */
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
+  .modal .box { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; width:100%; max-width:420px; }
+  .modal h3 { margin:0 0 8px; font-size:24px; }
+  .modal p { margin:0 0 18px; color:var(--label); font-size:17px; line-height:1.6; white-space:pre-line; }
   .modal .warn { color:var(--warn); }
-  .toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); background:#24303c; color:#fff; border:1px solid var(--line);
-           padding:12px 18px; border-radius:12px; font-size:16px; z-index:20; max-width:90%; text-align:center; }
+  .toast { position:fixed; left:12px; right:12px; top:calc(12px + env(safe-area-inset-top)); background:#24303c; color:#fff; border:1px solid var(--line);
+           padding:14px 16px; border-radius:14px; font-size:17px; z-index:20; text-align:center; }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <span class="brand">Sgm</span><h1>마끼다 배터리 정보</h1><span class="ver" id="ver">휴대폰</span>
-  </header>
-
-  <div class="status"><span class="dot" id="dot"></span><span id="status">연결 안 됨</span></div>
-
-  <button class="primary" id="btnConnect">블루투스로 연결</button>
-  <div class="row" id="rowConnected" hidden>
-    <button class="ghost" id="btnRefresh">다시 읽기</button>
-    <button class="ghost" id="btnDisconnect">연결 끊기</button>
+  <div class="top">
+    <span class="brand">Sgm</span><span class="title">배터리</span>
+    <div class="conn"><span id="status">연결 안 됨</span><span class="dot" id="dot"></span></div>
   </div>
+  <div class="ver" id="ver"></div>
+
+  <button class="primary big" id="btnConnect" style="margin-top:12px">블루투스로 연결</button>
   <div class="err" id="err" hidden></div>
 
-  <section class="card" id="controls" hidden>
-    <div class="ctrl">
-      <button class="ghost" id="btnLed">LED 켜기</button>
-      <button class="ghost" id="btnClear">오류 초기화</button>
-      <button class="ghost" id="btnFlip">화면 뒤집기</button>
-      <button class="danger" id="btnPower">전원 끄기</button>
-    </div>
-    <div class="ctrl-note">보드 화면의 버튼과 같은 동작입니다. 잠금 해제는 없습니다.</div>
-  </section>
-
-  <section id="noBattery" class="card msg" hidden>배터리를 연결하세요<br><small style="color:var(--dim)">보드에 배터리가 꽂히면 자동으로 나옵니다</small></section>
+  <section id="noBattery" class="card msg" hidden>배터리를 연결하세요<br><small style="color:var(--dim);font-size:15px">보드에 배터리가 꽂히면 자동으로 나옵니다</small></section>
 
   <section id="view" hidden>
     <div class="verdict" id="verdict"><b id="vName"></b><span id="vWhy"></span></div>
-    <div class="pack"><span class="v" id="pack"></span><span class="badge" id="badge"></span></div>
-    <div class="card">
+    <div class="packrow"><span class="pack" id="pack"></span><span class="badge" id="badge"></span></div>
+    <div class="card" style="margin-top:4px">
       <div class="model" id="model"></div>
       <div class="spec" id="spec"></div>
-      <div class="grid">
-        <div class="stat"><div class="n">충전 횟수</div><div class="x" id="cyc"></div></div>
-        <div class="stat"><div class="n">건강도</div><div class="x" id="soh"></div></div>
-        <div class="stat"><div class="n">과부하</div><div class="x" id="ol"></div></div>
-        <div class="stat"><div class="n">과방전</div><div class="x" id="od"></div></div>
-        <div class="stat"><div class="n">잠금</div><div class="x" id="lock"></div></div>
-        <div class="stat"><div class="n">상태 코드</div><div class="x" id="errc"></div></div>
-      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="n">건강도</div><div class="x" id="soh"></div></div>
+      <div class="tile"><div class="n">충전 횟수</div><div class="x" id="cyc"></div></div>
+      <div class="tile"><div class="n">과부하</div><div class="x" id="ol"></div></div>
+      <div class="tile"><div class="n">과방전</div><div class="x" id="od"></div></div>
+      <div class="tile"><div class="n">잠금</div><div class="x" id="lock"></div></div>
+      <div class="tile"><div class="n">상태 코드</div><div class="x" id="errc"></div></div>
     </div>
     <div class="card">
       <div class="cells" id="cells"></div>
@@ -110,14 +109,28 @@
     <div class="rom" id="rom"></div>
   </section>
 
+  <section id="rowConnected" hidden>
+    <div class="sect">조작</div>
+    <button class="primary big" id="btnRefresh">다시 읽기</button>
+    <div id="controls" class="grid2" style="margin-top:10px">
+      <button class="ghost" id="btnLed">LED 켜기</button>
+      <button class="ghost" id="btnClear">오류 초기화</button>
+      <button class="ghost" id="btnFlip">화면 뒤집기</button>
+      <button class="danger" id="btnPower">전원 끄기</button>
+    </div>
+    <button class="ghost" id="btnDisconnect" style="margin-top:10px;font-size:16px;color:var(--label)">연결 끊기</button>
+  </section>
+
+  <button class="ghost" id="btnInstall" style="margin-top:12px" hidden>홈 화면에 앱으로 설치</button>
+
   <div class="help" id="help">
     <b>사용법</b><br>
     1. 보드를 켜고 배터리를 꽂습니다.<br>
     2. 휴대폰 블루투스와 위치(GPS)를 켭니다.<br>
     3. <b>블루투스로 연결</b>을 누르고 목록에서 <b>Sgm OBI</b>를 고릅니다.<br>
-    보드 화면 제목 옆 블루투스 표시가 청록색이 되면 연결된 것입니다.<br>
-    연결되면 LED 켜기, 오류 초기화, 화면 뒤집기, 전원 끄기도 휴대폰에서 할 수 있습니다.<br>
-    안드로이드 크롬에서 됩니다. 아이폰(사파리)은 웹 블루투스를 지원하지 않습니다.
+    연결되면 보드 화면 제목 옆 블루투스 표시가 청록색이 됩니다.<br><br>
+    <b>앱처럼 쓰기</b>: 크롬 오른쪽 위 ⋮ 메뉴 → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 누르면 홈 화면에 아이콘이 생깁니다.<br>
+    안드로이드 크롬에서 됩니다. 아이폰은 안 됩니다.
   </div>
 </main>
 
@@ -125,7 +138,7 @@
   <div class="box">
     <h3 id="mTitle"></h3>
     <p id="mText"></p>
-    <div class="row"><button class="ghost" id="mNo">취소</button><button class="primary" id="mYes"></button></div>
+    <div class="grid2"><button class="ghost" id="mNo">취소</button><button class="primary" id="mYes"></button></div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -147,7 +160,7 @@ let device = null, chInfo = null, chCmd = null, last = null, wantConnected = fal
 
 function setStatus(text, on) { $('status').textContent = text; $('dot').classList.toggle('on', !!on); }
 function showErr(text) { $('err').textContent = text || ''; $('err').hidden = !text; }
-function showConnected(on) { $('btnConnect').hidden = on; $('rowConnected').hidden = !on; $('controls').hidden = !on; $('help').hidden = on; }
+function showConnected(on) { $('btnConnect').hidden = on; $('rowConnected').hidden = !on; $('help').hidden = on; }
 
 if (!navigator.bluetooth) {
   $('btnConnect').disabled = true;
@@ -178,7 +191,7 @@ async function send(c) {
   try { await gatt(() => chCmd.writeValue(new TextEncoder().encode(c))); return true; }
   catch (e) { showErr('명령을 보내지 못했습니다: ' + e.message); return false; }
 }
-$('btnRefresh').addEventListener('click', async () => { if (await send('R')) setStatus('다시 읽는 중...', true); });
+$('btnRefresh').addEventListener('click', async () => { if (await send('R')) setStatus('읽는 중...', true); });
 
 let toastTimer = 0;
 function toast(text) {
@@ -218,7 +231,7 @@ $('btnPower').addEventListener('click', () => {
 
 async function connect() {
   try {
-    setStatus('연결하는 중...', false);
+    setStatus('연결 중...', false);
     const server = await device.gatt.connect();
     const svc = await server.getPrimaryService(SVC);
     chInfo = await svc.getCharacteristic(INFO);
@@ -233,20 +246,20 @@ async function connect() {
       await chEvt.startNotifications();
     } catch (_) {}
     retry = 0;
-    setStatus((device.name || 'Sgm OBI') + ' 연결됨', true);
+    setStatus('연결됨', true);
     showConnected(true); showErr('');
     keepAwake();
     await readAll();
   } catch (e) {
     setStatus('연결 안 됨', false);
-    if (wantConnected && retry < 5) { retry++; setTimeout(connect, 2000); setStatus('다시 연결하는 중... (' + retry + ')', false); }
+    if (wantConnected && retry < 5) { retry++; setTimeout(connect, 2000); setStatus('다시 연결 중 ' + retry, false); }
     else { showConnected(false); showErr('연결하지 못했습니다. 보드가 켜져 있는지 확인하고 다시 누르세요.'); }
   }
 }
 
 function onDisconnected() {
   chInfo = chCmd = null;
-  if (wantConnected && retry < 5) { retry++; setStatus('연결이 끊겨 다시 연결하는 중... (' + retry + ')', false); setTimeout(connect, 1500); return; }
+  if (wantConnected && retry < 5) { retry++; setStatus('다시 연결 중 ' + retry, false); setTimeout(connect, 1500); return; }
   setStatus('연결 안 됨', false);
   showConnected(false);
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
@@ -290,7 +303,7 @@ function fmtTemp(t) {
 function show(d) {
   last = d;
   if (d.fw) $('ver').textContent = '보드 ' + d.fw;
-  if (chInfo) setStatus((device && device.name || 'Sgm OBI') + ' 연결됨', true);
+  if (chInfo) setStatus('연결됨', true);
   if (!d.p) { $('view').hidden = true; $('noBattery').hidden = false; return; }
   $('view').hidden = false; $('noBattery').hidden = true;
 
@@ -319,7 +332,7 @@ function show(d) {
     const col = v < CELL_LOW_MV ? C.bad : (mx - v > CELL_DIFF_WARN ? C.warn : C.good);
     const w = Math.max(5, Math.min(100, (v - BAR_MIN) / (BAR_MAX - BAR_MIN) * 100));
     const row = document.createElement('div'); row.className = 'cell';
-    const n = document.createElement('span'); n.textContent = '셀 ' + (i + 1);
+    const n = document.createElement('span'); n.className = 'no'; n.textContent = '셀 ' + (i + 1);
     const bar = document.createElement('div'); bar.className = 'bar';
     const fill = document.createElement('i'); fill.style.width = w + '%'; fill.style.background = col; bar.appendChild(fill);
     const val = document.createElement('span'); val.className = 'val';
@@ -329,7 +342,7 @@ function show(d) {
   $('diff').textContent = '편차 ' + diff + ' mV';
   $('diff').style.color = diff > CELL_DIFF_BAD ? C.bad : diff > CELL_DIFF_WARN ? C.warn : C.good;
   const hot = (d.tc != null && d.tc >= TEMP_HOT_DC) || (d.tf != null && d.tf >= TEMP_HOT_DC);
-  $('temps').textContent = '셀 온도 ' + fmtTemp(d.tc) + '   FET 온도 ' + fmtTemp(d.tf);
+  $('temps').textContent = '온도 ' + fmtTemp(d.tc) + ' · FET ' + fmtTemp(d.tf);
   $('temps').style.color = hot ? C.warn : '';
   $('rom').textContent = d.old ? '' : 'ROM ' + d.rom + '  ·  타입 ' + d.type;
 
@@ -344,6 +357,16 @@ function show(d) {
   $('vName').textContent = ['좋음', '주의', '점검 필요'][level];
   $('vWhy').textContent = why.length ? why.join('  ·  ') : '셀 고르고 잠금 없음';
 }
+
+// ── 홈 화면 앱 (설치 버튼, 오프라인에서도 열리게)
+let installEv = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; $('btnInstall').hidden = false; });
+$('btnInstall').addEventListener('click', async () => {
+  if (!installEv) return;
+  installEv.prompt(); await installEv.userChoice.catch(() => {}); installEv = null; $('btnInstall').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('btnInstall').hidden = true; toast('홈 화면에 설치되었습니다'); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
