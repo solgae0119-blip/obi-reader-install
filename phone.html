@@ -175,7 +175,7 @@ $('btnDisconnect').addEventListener('click', () => {
 
 async function send(c) {
   if (!chCmd) return false;
-  try { await chCmd.writeValue(new TextEncoder().encode(c)); return true; }
+  try { await gatt(() => chCmd.writeValue(new TextEncoder().encode(c))); return true; }
   catch (e) { showErr('명령을 보내지 못했습니다: ' + e.message); return false; }
 }
 $('btnRefresh').addEventListener('click', async () => { if (await send('R')) setStatus('다시 읽는 중...', true); });
@@ -227,7 +227,9 @@ async function connect() {
     await chInfo.startNotifications();
     try {                               // v1.3 보드에는 없음
       const chEvt = await svc.getCharacteristic(EVT);
-      chEvt.addEventListener('characteristicvaluechanged', ev => toast(new TextDecoder().decode(ev.target.value)));
+      chEvt.addEventListener('characteristicvaluechanged', async () => {   // 한글이 잘려 올 수 있어서 전체를 다시 읽음
+        try { toast(new TextDecoder().decode(await gatt(() => chEvt.readValue()))); } catch (_) {}
+      });
       await chEvt.startNotifications();
     } catch (_) {}
     retry = 0;
@@ -250,14 +252,26 @@ function onDisconnected() {
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
 }
 
-// 알림이 짧게 잘려 오면 전체를 다시 읽음
+// 블루투스 명령은 한 번에 하나씩만 (겹치면 크롬이 거절함)
+let gattBusy = Promise.resolve();
+function gatt(fn) { const p = gattBusy.then(fn, fn); gattBusy = p.catch(() => {}); return p; }
+
+// 알림이 짧게 잘려 오면(휴대폰마다 한 번에 받는 길이가 다름) 전체를 다시 읽음
+let reading = false, readAgain = false;
 async function onNotify(ev) {
   const text = new TextDecoder().decode(ev.target.value);
   try { show(JSON.parse(text)); } catch (_) { readAll(); }
 }
 async function readAll() {
   if (!chInfo) return;
-  try { show(JSON.parse(new TextDecoder().decode(await chInfo.readValue()))); } catch (_) {}
+  if (reading) { readAgain = true; return; }
+  reading = true;
+  try {
+    const v = await gatt(() => chInfo.readValue());
+    show(JSON.parse(new TextDecoder().decode(v)));
+  } catch (e) { console.log('read', e); }
+  reading = false;
+  if (readAgain) { readAgain = false; readAll(); }
 }
 
 async function keepAwake() {   // 보는 동안 휴대폰 화면이 꺼지지 않게
