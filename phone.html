@@ -157,9 +157,10 @@ if (!navigator.bluetooth) {
 $('btnConnect').addEventListener('click', async () => {
   showErr('');
   try {
-    device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }] });
+    // 서비스 번호 또는 이름(Sgm...)으로 찾음. 이름이 안 잡히는 휴대폰도 있어서 둘 다 씀
+    device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }, { namePrefix: 'Sgm' }], optionalServices: [SVC] });
   } catch (e) {
-    if (e.name !== 'NotFoundError') showErr('기기를 찾지 못했습니다: ' + e.message);
+    if (e.name !== 'NotFoundError' || !/cancel/i.test(e.message)) showErr('기기를 찾지 못했습니다: ' + e.message + '\n휴대폰의 블루투스·위치(GPS)가 켜져 있는지, 크롬에 "근처 기기" 권한이 있는지 확인하세요.');
     return;
   }
   device.addEventListener('gattserverdisconnected', onDisconnected);
